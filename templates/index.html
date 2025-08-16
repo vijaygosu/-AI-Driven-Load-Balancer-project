@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Balancer Simulation</title>
+</head>
+<body>
+    <h1>Load Balancer Simulation</h1>
+    <form id="simulationForm">
+        <label for="strategy">Select Strategy:</label>
+        <select id="strategy" name="strategy">
+            <option value="round_robin">Round Robin</option>
+            <option value="least_connections">Least Connections</option>
+            <option value="weighted_least_connections">Weighted Least Connections</option>
+            <option value="ddpg">DDPG</option>
+        </select>
+        <br><br>
+        <label for="workloads">Enter Workloads (CPU, Memory, Time):</label>
+        <textarea id="workloads" name="workloads" rows="5" cols="50"></textarea>
+        <br><br>
+        <button type="button" onclick="runSimulation()">Run Simulation</button>
+    </form>
+    <div id="results"></div>
+    <script>
+        async function runSimulation() {
+            const strategy = document.getElementById("strategy").value;
+            const workloads = document.getElementById("workloads").value
+                .split("\n")
+                .map(row => row.split(",").map(Number));
+            const response = await fetch("/simulate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ strategy, workloads }),
+            });
+            const result = await response.json();
+            document.getElementById("results").innerText = JSON.stringify(result, null, 2);
+        }
+    </script>
+</body>
+</html>
